@@ -358,3 +358,35 @@ body.has-cart .foot { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 
 @media (prefers-reduced-motion: reduce) { .rec-list .sk { animation: none; } }
 .rec-foot { display: grid; gap: .5rem; justify-items: center; }
 .link-btn { background: none; border: 0; cursor: pointer; font: 600 .88rem/1 var(--f-titulo); color: var(--azul-profundo); text-decoration: underline; text-underline-offset: .25em; padding: .6rem; }
+
+/* ===================== Opciones de platos y bebidas ===================== */
+.in-cart { font: 600 .72rem/1 var(--f-titulo); color: var(--bosque); margin-right: .5rem; white-space: nowrap; }
+.line-op { display: block; font: 500 .76rem/1.35 var(--f-titulo); color: var(--texto-suave); margin: .15rem 0 .1rem; }
+.drinks { margin: 1.2rem 0 .4rem; padding: .9rem 1rem .4rem; background: #fff; border-left: 3px solid var(--madera); }
+.drinks h3 { font-size: .95rem; color: var(--azul-profundo); letter-spacing: 0; }
+.drinks p { margin: .2rem 0 .4rem; }
+.drinks ul { list-style: none; margin: 0; padding: 0; }
+.drinks li { display: grid; grid-template-columns: 1fr auto; gap: .8rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid rgba(20,19,19,.08); }
+.drinks li:last-child { border-bottom: 0; }
+.drinks strong { display: block; font: 700 .88rem/1.3 var(--f-titulo); }
+.recs-body .drinks { margin: 0 0 1rem; border-radius: 4px; }
+
+.opt-dialog { width: min(520px, calc(100vw - 2rem)); max-height: min(90dvh, 820px); padding: 0; border: 0; border-radius: 6px;
+  background: #F4EDE3; color: var(--tinta); box-shadow: 0 18px 50px rgba(0,20,40,.3); }
+.opt-dialog::backdrop { background: rgba(10,20,25,.45); }
+.opt-form { max-height: min(90dvh, 820px); overflow-y: auto; padding: 1.4rem 1.4rem 1rem; }
+.opt-h { font-size: 1.4rem; margin: 0 0 .3rem; color: var(--azul-profundo); }
+.opt-d { margin: 0 0 1rem; line-height: 1.2; }
+.og { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
+.og legend { font: 700 .9rem/1 var(--f-titulo); color: var(--tinta); margin-bottom: .55rem; padding: 0; }
+.og legend small { font: 600 .72rem/1 var(--f-titulo); color: var(--madera-texto, #8A6A45); margin-left: .35rem; text-transform: uppercase; letter-spacing: .03em; }
+.og-o { display: flex; align-items: center; gap: .7rem; background: #fff; border: 1.5px solid transparent; border-radius: 4px; padding: .65rem .8rem; margin-bottom: .45rem; cursor: pointer; }
+.og-o:has(input:checked) { border-color: var(--azul-profundo); }
+.og-o input { accent-color: var(--azul-profundo); width: 1.05rem; height: 1.05rem; flex: none; }
+.og-o span { flex: 1; font: 600 .86rem/1.3 var(--f-titulo); }
+.og-o em, .og-cant em { font: 700 .82rem/1 var(--f-titulo); font-style: normal; color: var(--azul-profundo); white-space: nowrap; }
+.og-cant { cursor: default; justify-content: space-between; }
+.stepper button[disabled] { opacity: .35; cursor: not-allowed; background: transparent; color: var(--azul-profundo); }
+.opt-foot { position: sticky; bottom: 0; display: flex; gap: .8rem; align-items: center; background: #F4EDE3; padding: .8rem 0 .4rem; }
+.opt-foot .btn { flex: 1; text-align: center; }
+.opt-form .link-btn { display: block; margin: 0 auto; }

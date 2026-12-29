@@ -94,7 +94,8 @@ async function leerContenido(env, url) {
     for (const pl of c.platos || []) {
       const precio = precioInt(pl.precio);
       if (pl.visible === false || pl.delivery === false || !precio) continue;
-      catalogo.set(slug(pl.nombre), { id: slug(pl.nombre), nombre: pl.nombre, precio, categoria: c.id });
+      catalogo.set(slug(pl.nombre), { id: slug(pl.nombre), nombre: pl.nombre, precio, categoria: c.id,
+        opciones: Array.isArray(c.opciones) ? c.opciones : [], def: pl.opciones_default || {} });
     }
   }
   return { site, catalogo, cfg: normalizarConfig(site.pedidos || {}) };
@@ -225,12 +226,44 @@ export function tarifaEnvio(cfg, km, punta) {
 /* Cotización                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Opciones de un plato (definidas por categoría en menu.json → "opciones"):
+ *   unica    → se elige 1 valor (por defecto el de "opciones_default" del plato o el primero)
+ *   multiple → 0 o más valores, cada uno con su precio
+ *   cantidad → 0..max unidades a "precio" cada una
+ * Devuelve las opciones normalizadas, el recargo y el texto para la planilla y el correo.
+ */
+export function normalizarOpciones(pl, op = {}, lang = "es") {
+  const out = {}, partes = []; let extra = 0;
+  for (const g of pl.opciones || []) {
+    const vals = g.valores || [];
+    if (g.tipo === "unica") {
+      const elegido = vals.find((v) => v.id === op[g.id]) || vals.find((v) => v.id === pl.def[g.id]) || vals[0];
+      if (!elegido) continue;
+      out[g.id] = elegido.id; extra += precioInt(elegido.precio); partes.push(elegido[lang] || elegido.es);
+    } else if (g.tipo === "multiple") {
+      const pedidos = Array.isArray(op[g.id]) ? op[g.id].map(String) : [];
+      const elegidos = vals.filter((v) => pedidos.includes(v.id));
+      if (elegidos.length) out[g.id] = elegidos.map((v) => v.id);
+      for (const v of elegidos) { extra += precioInt(v.precio); partes.push(v[lang] || v.es); }
+    } else if (g.tipo === "cantidad") {
+      const n = Math.min(num(g.max, 3), Math.max(0, parseInt(op[g.id], 10) || 0));
+      if (n) { out[g.id] = n; extra += n * precioInt(g.precio); partes.push(`${g["nombre_" + lang] || g.nombre_es} x${n}`); }
+    }
+  }
+  return { op: out, extra, texto: partes.join(", ") };
+}
+
 function precioCarro(items, catalogo) {
   const lineas = [];
-  for (const it of items || []) {
+  for (const it of (items || []).slice(0, 60)) {
     const pl = catalogo.get(String(it && it.id));
     const qty = Math.min(30, Math.max(0, parseInt(it && it.qty, 10) || 0));
-    if (pl && qty) lineas.push({ ...pl, qty, total: pl.precio * qty });
+    if (!pl || !qty) continue;
+    const o = normalizarOpciones(pl, (it && typeof it.op === "object" && it.op) || {});
+    const unit = pl.precio + o.extra;
+    lineas.push({ ...pl, precio: unit, qty, total: unit * qty, op: o.op, opcionesTexto: o.texto,
+      nombre: o.texto ? `${pl.nombre} (${o.texto})` : pl.nombre });
   }
   return { lineas, subtotal: lineas.reduce((s, l) => s + l.total, 0) };
 }
@@ -360,7 +393,7 @@ export function recomendarItems(catalogo, carroIds, pedidos, max = 4) {
 
   const puntaje = [];
   for (const pl of catalogo.values()) {
-    if (enCarro.has(pl.id)) continue;
+    if (enCarro.has(pl.id) || pl.categoria === "bebidas") continue; // las bebidas se ofrecen aparte en el carrito
     const c = (co.get(pl.id) || 0) / maxCo, p = (pop.get(pl.id) || 0) / maxPop;
     const comp = deseadas.has(pl.categoria) ? 1 : 0;
     const barato = pl.precio <= precioRef ? 0.25 : 0;
@@ -370,13 +403,12 @@ export function recomendarItems(catalogo, carroIds, pedidos, max = 4) {
   }
   puntaje.sort((a, b) => b.total - a.total || a.pl.precio - b.pl.precio);
 
-  const elegidos = [], usadas = new Set();
-  for (const pase of [true, false]) {
+  const elegidos = [], porCat = new Map(); // primero una por categoría, luego hasta 2 por categoría
+  for (const tope of [1, 2]) {
     for (const s of puntaje) {
       if (elegidos.length >= max) break;
-      if (elegidos.includes(s)) continue;
-      if (pase && usadas.has(s.pl.categoria)) continue;
-      elegidos.push(s); usadas.add(s.pl.categoria);
+      if (elegidos.includes(s) || (porCat.get(s.pl.categoria) || 0) >= tope) continue;
+      elegidos.push(s); porCat.set(s.pl.categoria, (porCat.get(s.pl.categoria) || 0) + 1);
     }
   }
   return elegidos.map((s) => ({ id: s.pl.id, razon: s.c > 0 ? "frecuente" : RAZON_CATEGORIA[s.pl.categoria] || "casa" }));
@@ -551,7 +583,7 @@ async function crearPedido(request, env, ctx, url) {
     cliente, direccion: q.direccion || "", comuna: q.comuna || "",
     detalle: String((body.entrega && body.entrega.detalle) || "").trim().slice(0, 200),
     notas: String(body.notas || "").trim().slice(0, 300),
-    items: q.lineas.map((l) => ({ id: l.id, nombre: l.nombre, qty: l.qty, precio: l.precio })),
+    items: q.lineas.map((l) => ({ id: l.id, nombre: l.nombre, qty: l.qty, precio: l.precio, op: l.op })),
     subtotal: q.subtotal, envio: q.envio, total: q.total, km: q.km, punta: q.punta, lang,
     prueba: pago === "tarjeta" && !pas.prod,
     banco: pago === "transferencia" ? banco : undefined,

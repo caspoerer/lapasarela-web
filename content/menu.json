@@ -317,6 +317,47 @@
           "etiquetas": [],
           "visible": true
         }
+      ],
+      "opciones": [
+        {
+          "id": "agregados",
+          "tipo": "multiple",
+          "nombre_es": "Agregados",
+          "nombre_en": "Add-ons",
+          "nombre_pt": "Adicionais",
+          "valores": [
+            {
+              "id": "palta",
+              "es": "Palta",
+              "en": "Avocado",
+              "pt": "Abacate",
+              "precio": 2500
+            },
+            {
+              "id": "tomate",
+              "es": "Tomate",
+              "en": "Tomato",
+              "pt": "Tomate",
+              "precio": 2500
+            },
+            {
+              "id": "mayo",
+              "es": "Extra mayo",
+              "en": "Extra mayo",
+              "pt": "Maionese extra",
+              "precio": 1500
+            }
+          ]
+        },
+        {
+          "id": "carne_extra",
+          "tipo": "cantidad",
+          "max": 3,
+          "precio": 1900,
+          "nombre_es": "Hamburguesa extra (solo carne)",
+          "nombre_en": "Extra patty (meat only)",
+          "nombre_pt": "Hambúrguer extra (só carne)"
+        }
       ]
     },
     {
@@ -335,7 +376,10 @@
           "desc_pt": "Churrasco à moda lomo saltado, tomate e um mix de cebola roxa e pimenta verde. No pão ciabatta.",
           "precio": "11.500",
           "etiquetas": [],
-          "visible": true
+          "visible": true,
+          "opciones_default": {
+            "pan": "ciabatta"
+          }
         },
         {
           "nombre": "Pasarela Costera",
@@ -344,7 +388,10 @@
           "desc_pt": "Peixe frito, molho tártaro da casa, cebola roxa, pimenta verde, coentro e alface. No pão marraqueta.",
           "precio": "11.500",
           "etiquetas": [],
-          "visible": true
+          "visible": true,
+          "opciones_default": {
+            "pan": "marraqueta"
+          }
         },
         {
           "nombre": "Salto del Pollo",
@@ -353,7 +400,10 @@
           "desc_pt": "Frango frito, coleslaw, picles caseiros e molho da casa. No pão de batata.",
           "precio": "11.500",
           "etiquetas": [],
-          "visible": true
+          "visible": true,
+          "opciones_default": {
+            "pan": "papa"
+          }
         },
         {
           "nombre": "Salmón Contra Corriente",
@@ -362,7 +412,72 @@
           "desc_pt": "Salmão defumado, cream cheese, rúcula, cebola roxa, alcaparras e molho da casa. No pão ciabatta.",
           "precio": "11.500",
           "etiquetas": [],
-          "visible": true
+          "visible": true,
+          "opciones_default": {
+            "pan": "ciabatta"
+          }
+        }
+      ],
+      "opciones": [
+        {
+          "id": "pan",
+          "tipo": "unica",
+          "nombre_es": "Pan",
+          "nombre_en": "Bread",
+          "nombre_pt": "Pão",
+          "valores": [
+            {
+              "id": "papa",
+              "es": "Pan de papa",
+              "en": "Potato bun",
+              "pt": "Pão de batata",
+              "precio": 0
+            },
+            {
+              "id": "ciabatta",
+              "es": "Ciabatta",
+              "en": "Ciabatta",
+              "pt": "Ciabatta",
+              "precio": 0
+            },
+            {
+              "id": "marraqueta",
+              "es": "Marraqueta",
+              "en": "Marraqueta (Chilean roll)",
+              "pt": "Marraqueta (pão chileno)",
+              "precio": 0
+            }
+          ]
+        },
+        {
+          "id": "agregados",
+          "tipo": "multiple",
+          "nombre_es": "Agregados",
+          "nombre_en": "Add-ons",
+          "nombre_pt": "Adicionais",
+          "valores": [
+            {
+              "id": "palta",
+              "es": "Palta",
+              "en": "Avocado",
+              "pt": "Abacate",
+              "precio": 2500
+            },
+            {
+              "id": "tomate",
+              "es": "Tomate",
+              "en": "Tomato",
+              "pt": "Tomate",
+              "precio": 2500
+            },
+            {
+              "id": "mayo",
+              "es": "Extra mayo",
+              "en": "Extra mayo",
+              "pt": "Maionese extra",
+              "precio": 1500
+            }
+          ]
         }
       ]
     },
@@ -382,7 +497,10 @@
           "desc_pt": "Italiano (tomate, abacate e maionese) ou luco (queijo derretido), do seu jeito.",
           "precio": "11.500",
           "etiquetas": [],
-          "visible": true
+          "visible": true,
+          "opciones_default": {
+            "pan": "marraqueta"
+          }
         },
         {
           "nombre": "Pollo",
@@ -391,7 +509,95 @@
           "desc_pt": "Italiano (tomate, abacate e maionese) ou luco (queijo derretido), do seu jeito.",
           "precio": "11.500",
           "etiquetas": [],
-          "visible": true
+          "visible": true,
+          "opciones_default": {
+            "pan": "marraqueta"
+          }
+        }
+      ],
+      "opciones": [
+        {
+          "id": "preparacion",
+          "tipo": "unica",
+          "nombre_es": "Preparación",
+          "nombre_en": "Style",
+          "nombre_pt": "Preparo",
+          "valores": [
+            {
+              "id": "italiano",
+              "es": "Italiano (tomate, palta y mayo)",
+              "en": "Italiano (tomato, avocado and mayo)",
+              "pt": "Italiano (tomate, abacate e maionese)",
+              "precio": 0
+            },
+            {
+              "id": "luco",
+              "es": "Luco (queso fundido)",
+              "en": "Luco (melted cheese)",
+              "pt": "Luco (queijo derretido)",
+              "precio": 0
+            }
+          ]
+        },
+        {
+          "id": "pan",
+          "tipo": "unica",
+          "nombre_es": "Pan",
+          "nombre_en": "Bread",
+          "nombre_pt": "Pão",
+          "valores": [
+            {
+              "id": "papa",
+              "es": "Pan de papa",
+              "en": "Potato bun",
+              "pt": "Pão de batata",
+              "precio": 0
+            },
+            {
+              "id": "ciabatta",
+              "es": "Ciabatta",
+              "en": "Ciabatta",
+              "pt": "Ciabatta",
+              "precio": 0
+            },
+            {
+              "id": "marraqueta",
+              "es": "Marraqueta",
+              "en": "Marraqueta (Chilean roll)",
+              "pt": "Marraqueta (pão chileno)",
+              "precio": 0
+            }
+          ]
+        },
+        {
+          "id": "agregados",
+          "tipo": "multiple",
+          "nombre_es": "Agregados",
+          "nombre_en": "Add-ons",
+          "nombre_pt": "Adicionais",
+          "valores": [
+            {
+              "id": "palta",
+              "es": "Palta",
+              "en": "Avocado",
+              "pt": "Abacate",
+              "precio": 2500
+            },
+            {
+              "id": "tomate",
+              "es": "Tomate",
+              "en": "Tomato",
+              "pt": "Tomate",
+              "precio": 2500
+            },
+            {
+              "id": "mayo",
+              "es": "Extra mayo",
+              "en": "Extra mayo",
+              "pt": "Maionese extra",
+              "precio": 1500
+            }
+          ]
         }
       ]
     },
@@ -439,6 +645,75 @@
           "precio": "16.500",
           "etiquetas": [],
           "visible": true
+        }
+      ],
+      "opciones": [
+        {
+          "id": "acompanamiento",
+          "tipo": "unica",
+          "nombre_es": "Acompañamiento",
+          "nombre_en": "Side",
+          "nombre_pt": "Acompanhamento",
+          "valores": [
+            {
+              "id": "papas",
+              "es": "Papas fritas",
+              "en": "Fries",
+              "pt": "Batatas fritas",
+              "precio": 0
+            },
+            {
+              "id": "risotto",
+              "es": "Risotto",
+              "en": "Risotto",
+              "pt": "Risoto",
+              "precio": 0
+            },
+            {
+              "id": "pastelera",
+              "es": "Pastelera",
+              "en": "Corn pastelera",
+              "pt": "Pastelera de milho",
+              "precio": 0
+            },
+            {
+              "id": "chilena",
+              "es": "Ensalada chilena",
+              "en": "Chilean salad",
+              "pt": "Salada chilena",
+              "precio": 0
+            },
+            {
+              "id": "verdes",
+              "es": "Mix de verdes",
+              "en": "Mixed greens",
+              "pt": "Mix de folhas",
+              "precio": 0
+            }
+          ]
+        },
+        {
+          "id": "extras",
+          "tipo": "multiple",
+          "nombre_es": "Extras",
+          "nombre_en": "Extras",
+          "nombre_pt": "Extras",
+          "valores": [
+            {
+              "id": "pobre",
+              "es": "A lo pobre (huevo frito y cebolla)",
+              "en": "A lo pobre (fried egg and onion)",
+              "pt": "A lo pobre (ovo frito e cebola)",
+              "precio": 2500
+            },
+            {
+              "id": "palta",
+              "es": "Palta",
+              "en": "Avocado",
+              "pt": "Abacate",
+              "precio": 2500
+            }
+          ]
         }
       ]
     },
@@ -503,6 +778,82 @@
           "precio": "5.500",
           "etiquetas": [
             "vegetariano"
+          ],
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nombre_es": "Bebidas",
+      "nombre_en": "Drinks",
+      "nombre_pt": "Bebidas",
+      "nota_es": "",
+      "nota_en": "",
+      "nota_pt": "",
+      "platos": [
+        {
+          "nombre": "Coca-Cola",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Fanta",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Sprite",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Perrier",
+          "desc_es": "Agua mineral con gas, 330 cc.",
+          "desc_en": "Sparkling mineral water, 330 ml.",
+          "desc_pt": "Água mineral com gás, 330 ml.",
+          "precio": "3.400",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Cachantun con gas",
+          "desc_es": "Agua mineral con gas, 600 cc.",
+          "desc_en": "Sparkling mineral water, 600 ml.",
+          "desc_pt": "Água mineral com gás, 600 ml.",
+          "precio": "2.400",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Cachantun sin gas",
+          "desc_es": "Agua mineral sin gas, 600 cc.",
+          "desc_en": "Still mineral water, 600 ml.",
+          "desc_pt": "Água mineral sem gás, 600 ml.",
+          "precio": "2.400",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Pisco Sour Nacional (1 litro)",
+          "desc_es": "Pisco sour chileno de la casa, botella de 1 litro. Venta solo a mayores de 18 años.",
+          "desc_en": "House Chilean pisco sour, 1-liter bottle. Sold only to customers aged 18 and over.",
+          "desc_pt": "Pisco sour chileno da casa, garrafa de 1 litro. Venda somente para maiores de 18 anos.",
+          "precio": "19.900",
+          "etiquetas": [
+            "para compartir"
           ],
           "visible": true
         }
