@@ -15,7 +15,7 @@
 const CONFIG = {
   HOJA: 'Reservas',
   HOJA_PEDIDOS: 'Pedidos',
-  CORREO_RESTAURANTE: 'contacto@lapasarela.cl',   // <- quién recibe los avisos (puede ser una lista separada por comas)
+  CORREO_RESTAURANTE: 'reservas@lapasarela.cl',   // <- quién recibe los avisos (puede ser una lista separada por comas)
   NOMBRE: 'La Pasarela',
   DIRECCION: 'Av. Príncipe de Gales 6519-A, La Reina, Santiago',
   WHATSAPP: '+56 9 5795 0590',
