@@ -1,0 +1,16 @@
+// Configuración del Worker lapasarela-web. Cloudflare la lee en cada despliegue desde GitHub.
+// Los archivos del sitio se siguen sirviendo tal cual; el Worker solo responde las rutas /api/.
+{
+  "name": "lapasarela-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    // "integracion" = pagos de prueba en Webpay (no cobra). Cambiar a "produccion" con las llaves reales de Transbank.
+    "TBK_ENV": "integracion"
+  },
+  "observability": { "enabled": true }
+}

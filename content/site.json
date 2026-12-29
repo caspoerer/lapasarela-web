@@ -192,5 +192,43 @@
     "form_whatsapp": "Falar pelo WhatsApp",
     "footer_texto": "Cozinha do sul do Chile em Santiago.",
     "footer_equipo": "Acesso da equipe"
+  },
+  "pedidos": {
+    "activo": true,
+    "delivery": true,
+    "retiro": true,
+    "horario": {
+      "lun": "",
+      "mar": "12:30-23:00",
+      "mie": "12:30-23:00",
+      "jue": "12:30-23:00",
+      "vie": "12:30-23:00",
+      "sab": "12:30-23:00",
+      "dom": "12:30-16:30"
+    },
+    "anticipacion_delivery_min": 50,
+    "anticipacion_retiro_min": 25,
+    "dias_agenda": 7,
+    "pedido_minimo_delivery": 10000,
+    "restaurante_lat": "",
+    "restaurante_lng": "",
+    "comunas": "La Reina, Las Condes, Ñuñoa, Peñalolén, Providencia",
+    "tarifa_base": 1990,
+    "km_incluidos": 2,
+    "precio_km": 500,
+    "factor_ruta": 1.35,
+    "km_max": 8,
+    "horas_punta": "13:00-14:30, 20:00-21:30",
+    "recargo_punta_pct": 30,
+    "pago_tarjeta": true,
+    "pago_transferencia": true
+  },
+  "banco": {
+    "titular": "SPOERER Y ASOCIADOS SpA",
+    "rut": "",
+    "banco": "",
+    "tipo_cuenta": "Cuenta corriente",
+    "numero": "",
+    "email_comprobante": "contacto@lapasarela.cl"
   }
 }

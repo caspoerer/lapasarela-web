@@ -19,6 +19,7 @@
 
   function $(s, el) { return (el || document).querySelector(s); }
   function $all(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function slug(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   function detectLang() {
@@ -104,7 +105,7 @@
         var tags = (p.etiquetas || []).length ? '<ul class="tags">' + p.etiquetas.map(function (t) {
           return "<li>" + esc(UI[lang][t] || t) + "</li>"; }).join("") + "</ul>" : "";
         return '<article class="dish"><div class="dish-head"><h3>' + esc(p.nombre) + "</h3>" + price + "</div>" +
-          (desc ? "<p>" + esc(desc) + "</p>" : "") + tags + "</article>";
+          (desc ? "<p>" + esc(desc) + "</p>" : "") + '<div class="dish-foot">' + tags + '<div class="dish-act" data-id="' + slug(p.nombre) + '"></div></div></article>';
       }).join("");
       return '<div role="tabpanel" id="panel-' + esc(c.id) + '" aria-labelledby="tab-' + esc(c.id) + '"' +
         (c.id === activeCat ? "" : " hidden") + ">" + (note ? '<p class="panel-note">' + esc(note) + "</p>" : "") +
@@ -181,6 +182,7 @@
   function setLang(l, push) {
     lang = l;
     renderTexts(); renderMenu(); setupForm();
+    if (window.LPCart) window.LPCart.update({ site: site, menu: menu, lang: lang });
     if (push && !inline && history.pushState) {
       history.pushState({ lang: l }, "", (l === "es" ? "/" : "/" + l + "/") + location.hash);
     }

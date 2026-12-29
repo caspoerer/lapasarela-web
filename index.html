@@ -52,6 +52,10 @@
       <a href="#historia" data-t="nav_historia">Historia</a>
       <a href="#contacto" data-t="nav_contacto">Contacto</a>
     </nav>
+    <button type="button" class="cart-btn" hidden aria-label="Ver pedido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="cart-count">0</span>
+    </button>
     <div class="langs" role="group" aria-label="Idioma / Language / Idioma">
       <button type="button" data-lang="es" lang="es" aria-label="Español" title="Español">
         <svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="c-es"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#c-es)"><rect width="24" height="24" fill="#fff"/><rect y="12" width="24" height="12" fill="#D52B1E"/><rect width="12" height="12" fill="#0039A6"/><path d="M6 3.2l1.1 3.3h3.4l-2.8 2 1.1 3.3L6 9.8l-2.8 2 1.1-3.3-2.8-2h3.4z" fill="#fff"/></g></svg>
@@ -71,7 +75,10 @@
       <div class="hero-copy">
         <h1 data-t="hero_titulo">Un puente entre la Patagonia y tu mesa.</h1>
         <p data-t="hero_bajada">Cocina casera con identidad sureña, en Príncipe de Gales, La Reina.</p>
-        <a class="btn btn-light" href="#reservas" data-t="hero_boton">Reservar mesa</a>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="#reservas" data-t="hero_boton">Reservar mesa</a>
+          <a class="btn btn-ghost order-link" href="#menu" hidden>Pedir delivery o retiro</a>
+        </div>
       </div>
     </section>
     <div class="railing" aria-hidden="true"></div>
@@ -186,6 +193,21 @@
     </div>
   </footer>
 
+  <button type="button" class="cart-bar" hidden></button>
+  <dialog class="cart" id="carro" aria-labelledby="cart-h">
+    <div class="cart-top">
+      <button type="button" class="cart-back" hidden>&larr;</button>
+      <h2 class="cart-h" id="cart-h">Tu pedido</h2>
+      <button type="button" class="cart-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="cart-body"></div>
+  </dialog>
+  <dialog class="recs-dialog" id="recomendados" aria-labelledby="recs-h">
+    <h2 class="recs-h" id="recs-h">¿Le sumamos algo?</h2>
+    <div class="recs-body"></div>
+  </dialog>
+
+  <script src="/assets/js/cart.js"></script>
   <script src="/assets/js/app.js"></script>
 </body>
 </html>
