@@ -6,8 +6,10 @@
  *
  *   POST /api/pedidos/cotizar     total del pedido: productos + envío (km + horario punta) y validación del horario
  *   POST /api/pedidos/recomendar  productos extra para sumar al pedido (recomendador)
- *   POST /api/pedidos/crear       crea el pedido y, si es con tarjeta, inicia el pago en Webpay Plus
- *   GET|POST /api/webpay/retorno  vuelta desde Webpay: confirma el pago y vuelve al sitio
+ *   POST /api/pedidos/crear       crea el pedido y, si es con tarjeta, inicia el pago (Getnet Web Checkout o Webpay Plus)
+ *   GET  /api/getnet/retorno      vuelta desde Getnet: consulta el pago y vuelve al sitio
+ *   POST /api/getnet/notificacion aviso servidor a servidor de Getnet (respaldo si el cliente cierra el navegador)
+ *   GET|POST /api/webpay/retorno  vuelta desde Webpay (solo si PASARELA = "webpay")
  *
  * Los pedidos se guardan en la Google Sheet del restaurante a través del mismo Apps Script de
  * reservas (content/site.json → general.reservas_endpoint), protegido con la clave PEDIDOS_SECRET.
@@ -16,9 +18,11 @@
  *
  * Variables (Cloudflare → lapasarela-web → Settings → Variables and Secrets):
  *   PEDIDOS_SECRET      (secreto, obligatorio) misma clave que SECRETO_PEDIDOS del Apps Script
- *   TBK_ENV             "integracion" (pagos de prueba) o "produccion"
- *   TBK_COMMERCE_CODE   (secreto, solo producción) código de comercio Webpay Plus
- *   TBK_API_KEY         (secreto, solo producción) llave secreta Webpay Plus
+ *   PASARELA            "getnet" (por defecto) o "webpay"
+ *   GETNET_ENV          "test" (pagos de prueba) o "produccion"
+ *   GETNET_LOGIN        (secreto) login de Web Checkout entregado por Getnet
+ *   GETNET_SECRET       (secreto) secretKey de Web Checkout entregado por Getnet
+ *   TBK_ENV, TBK_COMMERCE_CODE, TBK_API_KEY  solo si PASARELA = "webpay"
  */
 
 const TZ = "America/Santiago";
@@ -28,6 +32,8 @@ const TBK_HOSTS = { integracion: "https://webpay3gint.transbank.cl", produccion:
 // Credenciales públicas de prueba de Transbank (ambiente de integración): no cobran dinero real.
 const TBK_TEST = { code: "597055555532", key: "579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C" };
 const TBK_PATH = "/rswebpaytransaction/api/webpay/v1.2/transactions";
+const GETNET_HOSTS = { test: "https://checkout.test.getnet.cl", produccion: "https://checkout.getnet.cl" };
+const GETNET_LOCALE = { es: "es_CL", en: "en_US", pt: "pt_BR" };
 
 // Qué categorías complementan a cuáles (base del recomendador cuando aún hay poco historial)
 const COMPLEMENTOS = {
@@ -54,6 +60,8 @@ export default {
       if (p === "/api/pedidos/cotizar" && m === "POST") return await cotizar(request, env, url);
       if (p === "/api/pedidos/recomendar" && m === "POST") return await recomendar(request, env, url);
       if (p === "/api/pedidos/crear" && m === "POST") return await crearPedido(request, env, ctx, url);
+      if (p === "/api/getnet/retorno" && m === "GET") return await retornoGetnet(request, env, url);
+      if (p === "/api/getnet/notificacion" && m === "POST") return await notificacionGetnet(request, env, url);
       if (p === "/api/webpay/retorno") return await retornoWebpay(request, env, url);
       return json({ ok: false, error: "no_encontrado" }, 404);
     } catch (err) {
@@ -241,7 +249,7 @@ async function calcular(env, url, body) {
 
   const base = {
     ok: true, tipo, lineas, subtotal, horario, site, cfg,
-    modoPrueba: (env.TBK_ENV || "integracion") !== "produccion",
+    modoPrueba: !pasarela(env).prod,
   };
   if (tipo === "retiro") return { ...base, envio: 0, total: subtotal, km: 0, punta: false, recargoPunta: 0 };
 
@@ -392,6 +400,112 @@ export function nuevoId(fecha = new Date()) {
   return `LP${a}${rnd}`;
 }
 
+export function pasarela(env) {
+  if ((env.PASARELA || "getnet") === "webpay") {
+    const prod = env.TBK_ENV === "produccion";
+    return { nombre: "webpay", prod, listo: !prod || !!(env.TBK_COMMERCE_CODE && env.TBK_API_KEY) };
+  }
+  const prod = env.GETNET_ENV === "produccion";
+  return { nombre: "getnet", prod, listo: !!(env.GETNET_LOGIN && env.GETNET_SECRET), host: GETNET_HOSTS[prod ? "produccion" : "test"] };
+}
+
+/* ---------- Getnet Web Checkout ---------- */
+
+const b64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+async function sha(alg, texto) { return crypto.subtle.digest(alg, new TextEncoder().encode(texto)); }
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// Autenticación Web Checkout: tranKey = Base64(SHA-256(nonce + seed + secretKey)); el nonce viaja en Base64.
+export async function authGetnet(env, ahora = new Date()) {
+  const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const seed = ahora.toISOString();
+  const tranKey = b64(await sha("SHA-256", nonce + seed + env.GETNET_SECRET));
+  return { login: env.GETNET_LOGIN, tranKey, nonce: btoa(nonce), seed };
+}
+// Getnet no acepta estos caracteres en los textos
+const textoGetnet = (s, max) => String(s || "").replace(/[\[\]{}|"'\\*=~¡!]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+
+async function iniciarGetnet(request, env, ctx, url, q, pedido, resumen) {
+  const pas = pasarela(env), id = pedido.id, c = pedido.cliente;
+  const nombre = textoGetnet(c.nombre, 60).split(" ");
+  const retorno = `${url.origin}/api/getnet/retorno?ref=${id}&lang=${pedido.lang}`;
+  const sesion = {
+    locale: GETNET_LOCALE[pedido.lang] || "es_CL",
+    buyer: { name: nombre[0] || "Cliente", surname: nombre.slice(1).join(" ") || "-", email: c.email, mobile: c.telefono.replace(/[^\d+]/g, "") },
+    payment: { reference: id, description: textoGetnet(`Pedido ${id} La Pasarela`, 100), amount: { currency: "CLP", total: q.total } },
+    expiration: new Date(Date.now() + 20 * 60e3).toISOString(),
+    returnUrl: retorno,
+    cancelUrl: retorno + "&cancelado=1",
+    ipAddress: request.headers.get("CF-Connecting-IP") || "127.0.0.1",
+    userAgent: (request.headers.get("User-Agent") || "La Pasarela").slice(0, 250),
+    auth: await authGetnet(env),
+  };
+  const r = await fetch(pas.host + "/api/session/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sesion) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.processUrl || !data.requestId) {
+    console.error("getnet session", r.status, JSON.stringify(data && data.status));
+    ctx.waitUntil(gas(env, q.site, { tipo: "pedido_estado", id, estado: "pago_rechazado" }).catch(() => {}));
+    return json({ ok: false, error: "pago_no_disponible" });
+  }
+  // La cookie guarda qué sesión de Getnet corresponde al pedido, para consultarla a la vuelta
+  const res = json({ ok: true, pago: "tarjeta", pasarela: "getnet", ...resumen, url: data.processUrl });
+  res.headers.append("Set-Cookie", `lp_pago=${id}.${data.requestId}; Path=/api/getnet; Max-Age=3600; HttpOnly; Secure; SameSite=Lax`);
+  return res;
+}
+
+async function consultarGetnet(env, requestId) {
+  const pas = pasarela(env);
+  const r = await fetch(`${pas.host}/api/session/${encodeURIComponent(requestId)}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ auth: await authGetnet(env) }),
+  });
+  return r.json().catch(() => ({}));
+}
+
+// Consulta la sesión en Getnet y deja el estado en la planilla. Devuelve "pagado", "rechazado" o "pendiente".
+async function confirmarGetnet(env, site, ref, requestId, cancelado) {
+  const d = await consultarGetnet(env, requestId);
+  const st = d && d.status && d.status.status;
+  const reqRef = d && d.request && d.request.payment && d.request.payment.reference;
+  if (!st || String(reqRef) !== String(ref)) { console.error("getnet consulta", requestId, JSON.stringify(d && d.status)); return "pendiente"; }
+  if (st === "APPROVED") {
+    const pg = (d.payment || []).find((x) => x.status && x.status.status === "APPROVED") || (d.payment || [])[0] || {};
+    const datos = { autorizacion: pg.authorization || "", tipo_pago: pg.paymentMethodName || pg.franchise || "Getnet", tarjeta: "", recibo: pg.receipt || "" };
+    for (let i = 0; i < 2; i++) { try { await gas(env, site, { tipo: "pedido_estado", id: ref, estado: "pagado", datos }); break; } catch (e) { console.error("pedido_estado", ref, e.message); } }
+    return "pagado";
+  }
+  if (st === "REJECTED") {
+    await gas(env, site, { tipo: "pedido_estado", id: ref, estado: cancelado ? "pago_anulado" : "pago_rechazado" }).catch(() => {});
+    return "rechazado";
+  }
+  return "pendiente"; // PENDING: Getnet avisará por notificación cuando termine
+}
+
+async function retornoGetnet(request, env, url) {
+  const ref = url.searchParams.get("ref") || "";
+  const lang = url.searchParams.get("lang");
+  const cancelado = url.searchParams.get("cancelado") === "1";
+  const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)lp_pago=([^;]+)/);
+  const [cRef, requestId] = cookie ? cookie[1].split(".") : [];
+  if (!/^LP[0-9A-Z]{6,24}$/.test(ref) || cRef !== ref || !requestId) return volver(url, lang, ref || null, cancelado ? "anulado" : "pendiente");
+  const { site } = await leerContenido(env, url);
+  const estado = await confirmarGetnet(env, site, ref, requestId, cancelado);
+  const res = volver(url, lang, ref, estado === "rechazado" && cancelado ? "anulado" : estado);
+  const out = new Response(null, res);
+  out.headers.append("Set-Cookie", "lp_pago=; Path=/api/getnet; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  return out;
+}
+
+// Notificación de Getnet: firma = SHA-1(requestId + status + date + secretKey)
+async function notificacionGetnet(request, env, url) {
+  const b = await request.json().catch(() => ({}));
+  const st = (b && b.status) || {};
+  const firma = hex(await sha("SHA-1", `${b.requestId}${st.status}${st.date}${env.GETNET_SECRET || ""}`));
+  if (!env.GETNET_SECRET || !b.signature || firma !== String(b.signature).toLowerCase()) return json({ ok: false, error: "firma_invalida" }, 401);
+  const { site } = await leerContenido(env, url);
+  const estado = await confirmarGetnet(env, site, b.reference, b.requestId, false);
+  return json({ ok: true, estado });
+}
+
 function credencialesTbk(env) {
   const prod = env.TBK_ENV === "produccion";
   return {
@@ -427,8 +541,8 @@ async function crearPedido(request, env, ctx, url) {
   let pago = body.pago === "transferencia" ? "transferencia" : "tarjeta";
   if (pago === "transferencia" && !transferenciaDisponible) return json({ ok: false, error: "pago_no_disponible" });
   if (pago === "tarjeta" && !q.cfg.pagoTarjeta) return json({ ok: false, error: "pago_no_disponible" });
-  const tbk = credencialesTbk(env);
-  if (pago === "tarjeta" && tbk.prod && (!env.TBK_COMMERCE_CODE || !env.TBK_API_KEY)) return json({ ok: false, error: "pago_no_disponible" });
+  const pas = pasarela(env);
+  if (pago === "tarjeta" && !pas.listo) return json({ ok: false, error: "pago_no_disponible" });
 
   const id = nuevoId();
   const pedido = {
@@ -439,7 +553,7 @@ async function crearPedido(request, env, ctx, url) {
     notas: String(body.notas || "").trim().slice(0, 300),
     items: q.lineas.map((l) => ({ id: l.id, nombre: l.nombre, qty: l.qty, precio: l.precio })),
     subtotal: q.subtotal, envio: q.envio, total: q.total, km: q.km, punta: q.punta, lang,
-    prueba: pago === "tarjeta" && !tbk.prod,
+    prueba: pago === "tarjeta" && !pas.prod,
     banco: pago === "transferencia" ? banco : undefined,
   };
 
@@ -453,9 +567,17 @@ async function crearPedido(request, env, ctx, url) {
   const resumen = { pedido: id, tipo: q.tipo, fecha: q.horario.fecha, hora: q.horario.hora, total: q.total };
   if (pago === "transferencia") return json({ ok: true, pago: "transferencia", ...resumen, banco });
 
+  if (pas.nombre === "getnet") return await iniciarGetnet(request, env, ctx, url, q, pedido, resumen);
+  return await iniciarWebpay(env, ctx, url, q, pedido, resumen);
+}
+
+/* ---------- Webpay Plus (alternativa) ---------- */
+
+async function iniciarWebpay(env, ctx, url, q, pedido, resumen) {
+  const tbk = credencialesTbk(env), id = pedido.id;
   const r = await fetch(tbk.host + TBK_PATH, {
     method: "POST", headers: tbk.headers,
-    body: JSON.stringify({ buy_order: id, session_id: `${lang}|${q.total}`, amount: q.total, return_url: `${url.origin}/api/webpay/retorno` }),
+    body: JSON.stringify({ buy_order: id, session_id: `${pedido.lang}|${q.total}`, amount: q.total, return_url: `${url.origin}/api/webpay/retorno` }),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok || !data.token) {
@@ -463,7 +585,7 @@ async function crearPedido(request, env, ctx, url) {
     ctx.waitUntil(gas(env, q.site, { tipo: "pedido_estado", id, estado: "pago_rechazado" }).catch(() => {}));
     return json({ ok: false, error: "pago_no_disponible" });
   }
-  return json({ ok: true, pago: "tarjeta", ...resumen, url: data.url, token: data.token });
+  return json({ ok: true, pago: "tarjeta", pasarela: "webpay", ...resumen, url: data.url, token: data.token });
 }
 
 async function retornoWebpay(request, env, url) {

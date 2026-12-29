@@ -6,7 +6,7 @@
  *
  * PEDIDOS delivery / retiro (los envía el servidor del sitio, protegidos con SECRETO_PEDIDOS):
  *   guarda cada pedido en la hoja "Pedidos", avisa al restaurante y al cliente,
- *   actualiza el estado cuando Webpay confirma el pago y entrega el historial para el recomendador.
+ *   actualiza el estado cuando la pasarela de pago confirma el pago y entrega el historial para el recomendador.
  *
  * Para cambiar el estado de un pedido, edita la columna "Estado" en la hoja Pedidos.
  * Instalación y actualización: ver GUIA_PEDIDOS.md.
@@ -28,7 +28,7 @@ const ENCABEZADOS = ['Recibida', 'Fecha', 'Hora', 'Personas', 'Nombre', 'Correo'
 
 const COLS_PEDIDOS = ['Recibido', 'Pedido', 'Estado', 'Tipo', 'Fecha entrega', 'Hora entrega', 'Pago', 'Cliente', 'Teléfono',
   'Correo', 'Dirección', 'Comuna', 'Detalle dirección', 'Productos', 'Subtotal', 'Envío', 'Total', 'Km', 'Hora punta',
-  'Comentarios', 'Idioma', 'Autorización Webpay', 'Items (no editar)'];
+  'Comentarios', 'Idioma', 'Autorización pago', 'Items (no editar)'];
 const ESTADOS = ['pendiente_pago', 'pendiente_transferencia', 'pagado', 'transferencia_confirmada', 'en_preparacion',
   'listo_para_retiro', 'en_camino', 'entregado', 'cancelado', 'pago_rechazado', 'pago_anulado'];
 const ESTADOS_FUERA_DE_HISTORIAL = ['pendiente_pago', 'cancelado', 'pago_rechazado', 'pago_anulado'];
@@ -176,7 +176,7 @@ function pedidos(d) {
         h.getRange(fila, col('Estado')).setValue(d.estado);
         const dat = d.datos || {};
         if (dat.autorizacion) {
-          h.getRange(fila, col('Autorización Webpay')).setValue(`${dat.autorizacion} · ${dat.tipo_pago || ''} ****${dat.tarjeta || ''}`);
+          h.getRange(fila, col('Autorización pago')).setValue(`${dat.autorizacion} · ${dat.tipo_pago || ''} ****${dat.tarjeta || ''}`);
         }
         if (d.estado === 'pagado') aviso = leerPedido(h, fila);
       }
@@ -230,7 +230,7 @@ function leerPedido(h, fila) {
   const p = JSON.parse(v[COLS_PEDIDOS.indexOf('Items (no editar)')] || '{}');
   p.id = v[COLS_PEDIDOS.indexOf('Pedido')];
   p.estado = v[COLS_PEDIDOS.indexOf('Estado')];
-  p.autorizacion = v[COLS_PEDIDOS.indexOf('Autorización Webpay')];
+  p.autorizacion = v[COLS_PEDIDOS.indexOf('Autorización pago')];
   return p;
 }
 
@@ -269,7 +269,7 @@ function avisarPedidoRestaurante(p) {
     : `DELIVERY: ${fechaLegible(p.fecha)} a las ${p.hora}${p.modo === 'asap' ? ' (lo antes posible)' : ''}\n` +
       `Dirección: ${p.direccion}, ${p.comuna}${p.detalle ? ' · ' + p.detalle : ''}  (${p.km} km${p.punta ? ', hora punta' : ''})`;
   const pago = p.pago === 'tarjeta'
-    ? `Pagado con tarjeta (Webpay)${p.prueba ? ' — PAGO DE PRUEBA, NO ES DINERO REAL' : ''}. ${p.autorizacion || ''}`
+    ? `Pagado con tarjeta${p.prueba ? ' — PAGO DE PRUEBA, NO ES DINERO REAL' : ''}. ${p.autorizacion || ''}`
     : 'TRANSFERENCIA PENDIENTE: verifica el depósito antes de preparar y cambia el estado a "transferencia_confirmada".';
   MailApp.sendEmail({
     to: CONFIG.CORREO_RESTAURANTE,

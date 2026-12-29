@@ -20,15 +20,16 @@
       toPay: "Continuar al pago", check: "Revisa los campos marcados.",
       recTitle: "¿Le sumamos algo?", recSub: "Elegidos para acompañar tu pedido.", recNo: "No, gracias", recCont: "Continuar al pago",
       why: { frecuente: "Lo piden con platos como los tuyos", dulce: "Para cerrar con algo dulce", compartir: "Para compartir", fresco: "Algo fresco para acompañar", casa: "Recomendado de la casa" },
-      payTitle: "¿Cómo quieres pagar?", card: "Tarjeta de débito, crédito o prepago", cardSub: "Pago seguro con Webpay",
+      payTitle: "¿Cómo quieres pagar?", card: "Tarjeta de débito, crédito o prepago", cardSub: "Pago seguro con Getnet (Santander)",
       transfer: "Transferencia bancaria", transferSub: "Preparamos tu pedido al recibir el comprobante",
-      testMode: "Modo prueba: Webpay no cobrará dinero real. Usa una tarjeta de prueba de Transbank.",
+      testMode: "Modo prueba: no se cobrará dinero real. Usa una tarjeta de prueba.",
       payCard: "Pagar {t}", payTransfer: "Confirmar pedido por {t}", sending: "Procesando…",
       okPaid: "¡Pago aprobado!", okPaidTx: "Recibimos tu pedido {id}. Te enviamos el detalle por correo.",
       transferTitle: "Pedido recibido", transferTx: "Tu pedido {id} está reservado. Transfiere {t} a esta cuenta y envía el comprobante a {m} con el número de pedido.",
       bankHolder: "Titular", bankRut: "RUT", bankName: "Banco", bankType: "Tipo de cuenta", bankNum: "Número",
       failTitle: "El pago no se completó", failTx: "No se hizo ningún cargo. Tu pedido sigue en el carro para que lo intentes de nuevo.",
       retry: "Volver al pedido", done: "Listo",
+      pendTitle: "Pago en verificación", pendTx: "Tu pedido {id} quedó registrado y el pago se está verificando. Te confirmaremos por correo apenas se apruebe.",
       err: {
         cerrado_ahora: "En este momento no recibimos pedidos inmediatos. Agenda tu pedido para más tarde.",
         horario_invalido: "Ese horario no está disponible. Elige otro.",
@@ -58,15 +59,16 @@
       toPay: "Continue to payment", check: "Please check the highlighted fields.",
       recTitle: "Anything else?", recSub: "Picked to go with your order.", recNo: "No, thanks", recCont: "Continue to payment",
       why: { frecuente: "Often ordered with dishes like yours", dulce: "Finish with something sweet", compartir: "Great for sharing", fresco: "Something fresh on the side", casa: "House recommendation" },
-      payTitle: "How would you like to pay?", card: "Debit, credit or prepaid card", cardSub: "Secure payment with Webpay",
+      payTitle: "How would you like to pay?", card: "Debit, credit or prepaid card", cardSub: "Secure payment with Getnet (Santander)",
       transfer: "Bank transfer", transferSub: "We start your order once we receive the receipt",
-      testMode: "Test mode: Webpay will not charge real money. Use a Transbank test card.",
+      testMode: "Test mode: no real money will be charged. Use a test card.",
       payCard: "Pay {t}", payTransfer: "Place order for {t}", sending: "Processing…",
       okPaid: "Payment approved!", okPaidTx: "We've received order {id}. We've emailed you the details.",
       transferTitle: "Order received", transferTx: "Order {id} is on hold. Transfer {t} to this account and email the receipt to {m} with your order number.",
       bankHolder: "Account holder", bankRut: "RUT (tax ID)", bankName: "Bank", bankType: "Account type", bankNum: "Account number",
       failTitle: "The payment wasn't completed", failTx: "You haven't been charged. Your order is still in the cart so you can try again.",
       retry: "Back to order", done: "Done",
+      pendTitle: "Payment being verified", pendTx: "Order {id} has been registered and the payment is being verified. We'll confirm by email as soon as it's approved.",
       err: {
         cerrado_ahora: "We're not taking immediate orders right now. Please schedule your order for later.",
         horario_invalido: "That time isn't available. Please choose another.",
@@ -96,15 +98,16 @@
       toPay: "Continuar para o pagamento", check: "Verifique os campos destacados.",
       recTitle: "Vamos adicionar algo?", recSub: "Escolhidos para acompanhar seu pedido.", recNo: "Não, obrigado", recCont: "Continuar para o pagamento",
       why: { frecuente: "Pedido junto com pratos como os seus", dulce: "Para fechar com um doce", compartir: "Para compartilhar", fresco: "Algo fresco para acompanhar", casa: "Recomendação da casa" },
-      payTitle: "Como você quer pagar?", card: "Cartão de débito, crédito ou pré-pago", cardSub: "Pagamento seguro com Webpay",
+      payTitle: "Como você quer pagar?", card: "Cartão de débito, crédito ou pré-pago", cardSub: "Pagamento seguro com Getnet (Santander)",
       transfer: "Transferência bancária", transferSub: "Preparamos seu pedido ao receber o comprovante",
-      testMode: "Modo de teste: o Webpay não cobrará dinheiro real. Use um cartão de teste da Transbank.",
+      testMode: "Modo de teste: nenhum dinheiro real será cobrado. Use um cartão de teste.",
       payCard: "Pagar {t}", payTransfer: "Confirmar pedido de {t}", sending: "Processando…",
       okPaid: "Pagamento aprovado!", okPaidTx: "Recebemos o pedido {id}. Enviamos os detalhes por e-mail.",
       transferTitle: "Pedido recebido", transferTx: "Seu pedido {id} está reservado. Transfira {t} para esta conta e envie o comprovante para {m} com o número do pedido.",
       bankHolder: "Titular", bankRut: "RUT", bankName: "Banco", bankType: "Tipo de conta", bankNum: "Número",
       failTitle: "O pagamento não foi concluído", failTx: "Nenhuma cobrança foi feita. Seu pedido continua no carrinho para tentar novamente.",
       retry: "Voltar ao pedido", done: "Pronto",
+      pendTitle: "Pagamento em verificação", pendTx: "Seu pedido {id} foi registrado e o pagamento está sendo verificado. Confirmaremos por e-mail assim que for aprovado.",
       err: {
         cerrado_ahora: "No momento não recebemos pedidos imediatos. Agende seu pedido para mais tarde.",
         horario_invalido: "Esse horário não está disponível. Escolha outro.",
@@ -515,7 +518,8 @@
           if (/horario|cerrado|direccion|zona|minimo/.test(d.error || "")) { S.quoteErr = errText(d); S.quote = null; S.view = "entrega"; renderDialog(); }
           return;
         }
-        if (d.pago === "tarjeta") { // Transbank exige enviar el token por POST
+        if (d.pago === "tarjeta" && d.pasarela === "getnet") { window.location.href = d.url; return; }
+        if (d.pago === "tarjeta") { // Webpay exige enviar el token por POST
           var form = document.createElement("form"); form.method = "POST"; form.action = d.url;
           var i = document.createElement("input"); i.type = "hidden"; i.name = "token_ws"; i.value = d.token;
           form.appendChild(i); document.body.appendChild(form); form.submit(); return;
@@ -535,6 +539,9 @@
     if (estado === "pagado") {
       S.items = {}; S.quote = null; save();
       S.result = { ok: true, title: t("okPaid"), text: t("okPaidTx").replace("{id}", id || "") };
+    } else if (estado === "pendiente") {
+      S.items = {}; S.quote = null; save();
+      S.result = { ok: true, title: t("pendTitle"), text: t("pendTx").replace("{id}", id || "") };
     } else S.result = { ok: false, title: t("failTitle"), text: t("failTx") };
     refresh(); open("resultado");
   }

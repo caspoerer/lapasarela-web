@@ -9,7 +9,11 @@
     "binding": "ASSETS"
   },
   "vars": {
-    // "integracion" = pagos de prueba en Webpay (no cobra). Cambiar a "produccion" con las llaves reales de Transbank.
+    // Pasarela de pago con tarjeta: "getnet" (Getnet Web Checkout) o "webpay" (Transbank Webpay Plus)
+    "PASARELA": "getnet",
+    // "test" = ambiente de pruebas de Getnet (no cobra). Cambiar a "produccion" con las credenciales productivas.
+    "GETNET_ENV": "test",
+    // Solo se usa si PASARELA = "webpay"
     "TBK_ENV": "integracion"
   },
   "observability": { "enabled": true }

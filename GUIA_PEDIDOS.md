@@ -11,7 +11,7 @@
    - primero lo que otros clientes pidieron junto a platos como los suyos (historial real de la hoja Pedidos);
    - si aún hay poco historial, complementos de la casa (entradas para compartir, postres, ensaladas);
    - nunca repite algo que ya está en el carro.
-5. Paga con **tarjeta (Webpay Plus)** o **transferencia** (esta solo aparece si hay cuenta bancaria configurada).
+5. Paga con **tarjeta (Getnet)** o **transferencia** (esta solo aparece si hay cuenta bancaria configurada).
 6. El pedido queda en la hoja **Pedidos** de la planilla y llega un correo al restaurante y otro al cliente, en su idioma.
 
 Los precios, horarios y tarifas siempre los calcula el servidor con `content/site.json` y `content/menu.json`; nadie puede alterarlos desde el navegador. El Menú Ejecutivo no se puede pedir en línea (`"delivery": false`).
@@ -47,26 +47,28 @@ Sin esta clave el sitio funciona igual, pero no acepta pedidos (muestra un aviso
 | `pago_tarjeta`, `pago_transferencia` | medios de pago |
 | `banco` | datos para transferencias (sin número de cuenta, la opción no aparece) |
 
-## Webpay: de prueba a pagos reales
+## Pago con tarjeta: Getnet Web Checkout
 
-Hoy está en **modo prueba** (`TBK_ENV: "integracion"` en `wrangler.jsonc`): no cobra dinero real y el sitio lo avisa.
-Tarjeta de prueba: VISA `4051 8856 0044 6623`, CVV `123`, cualquier fecha futura; si pide RUT y clave: `11.111.111-1` / `123`.
+El cobro con tarjeta usa **Getnet Web Checkout** (Santander). El cliente paga en la página segura de Getnet y vuelve al sitio; además Getnet avisa al servidor (notificación) por si el cliente cierra el navegador.
 
-Para cobrar de verdad:
-1. Contratar **Webpay Plus** con Transbank (código de comercio) y completar la validación de integración en transbankdevelopers.cl para recibir la **API Key** de producción.
-2. En Cloudflare agregar los secretos `TBK_COMMERCE_CODE` y `TBK_API_KEY`.
-3. Cambiar `"TBK_ENV": "integracion"` por `"produccion"` en `wrangler.jsonc`.
+1. Pedir a Getnet la habilitación de **Web Checkout / comercio electrónico** (es distinto de las máquinas POS). Getnet entrega un **login** y una **secretKey** para pruebas y luego para producción.
+2. En Cloudflare (lapasarela-web → Settings → Variables and Secrets) agregar dos **Secret**: `GETNET_LOGIN` y `GETNET_SECRET`.
+3. En el formulario de validación de Getnet, indicar como URL de notificación: `https://www.lapasarela.cl/api/getnet/notificacion`
+4. Probar en el ambiente de pruebas (`"GETNET_ENV": "test"` en `wrangler.jsonc`) con las tarjetas de prueba de Getnet: VISA `4111 1111 1111 1111` (aprobada) o MasterCard `5367 6800 0000 0013` (rechazada), CVV `123`, vencimiento futuro.
+5. Con las credenciales productivas, cambiar a `"GETNET_ENV": "produccion"`.
+
+Mientras falten las credenciales, la opción tarjeta muestra un aviso y el resto del sitio funciona normal. El código de Webpay Plus sigue disponible como alternativa (`"PASARELA": "webpay"`).
 
 ## Operación diaria (hoja Pedidos)
 
 Cambia la columna **Estado** con la lista desplegable:
 `pagado` / `pendiente_transferencia` → `transferencia_confirmada` → `en_preparacion` → `listo_para_retiro` o `en_camino` → `entregado` (o `cancelado`).
-Los pedidos con tarjeta de prueba dicen **Tarjeta (PRUEBA)** y el correo lleva **[PRUEBA]**.
-Para devolver un pago con tarjeta se anula desde el portal de Transbank.
+Los pedidos pagados en el ambiente de prueba dicen **Tarjeta (PRUEBA)** y el correo lleva **[PRUEBA]**.
+Para devolver un pago con tarjeta se anula desde el portal de Getnet.
 
 ## Archivos
 
-- `src/worker.js` — servidor de pedidos (Cloudflare Worker)
+- `src/worker.js` — servidor de pedidos (Cloudflare Worker): cotización, recomendador, Getnet y Webpay
 - `wrangler.jsonc`, `.assetsignore` — configuración de Cloudflare (qué se publica y qué no)
 - `assets/js/cart.js` — carrito, entrega, recomendados y pago
 - `reservas-apps-script/Codigo.gs` — planilla: reservas y pedidos
