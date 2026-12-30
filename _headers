@@ -9,6 +9,12 @@
 /assets/*
   Cache-Control: public, max-age=604800
 
+/assets/js/*
+  Cache-Control: no-cache
+
+/assets/css/*
+  Cache-Control: no-cache
+
 /admin/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
