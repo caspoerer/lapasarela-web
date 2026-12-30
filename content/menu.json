@@ -802,6 +802,24 @@
           "visible": true
         },
         {
+          "nombre": "Coca-Cola Light",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Coca-Cola Zero",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
           "nombre": "Fanta",
           "desc_es": "",
           "desc_en": "",
@@ -811,7 +829,25 @@
           "visible": true
         },
         {
+          "nombre": "Fanta Zero",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
           "nombre": "Sprite",
+          "desc_es": "",
+          "desc_en": "",
+          "desc_pt": "",
+          "precio": "2.500",
+          "etiquetas": [],
+          "visible": true
+        },
+        {
+          "nombre": "Sprite Zero",
           "desc_es": "",
           "desc_en": "",
           "desc_pt": "",
@@ -845,9 +881,20 @@
           "precio": "2.400",
           "etiquetas": [],
           "visible": true
-        },
+        }
+      ]
+    },
+    {
+      "id": "pisco-sour",
+      "nombre_es": "Pisco Sour para llevar",
+      "nombre_en": "Pisco Sour to go",
+      "nombre_pt": "Pisco Sour para viagem",
+      "nota_es": "",
+      "nota_en": "",
+      "nota_pt": "",
+      "platos": [
         {
-          "nombre": "Pisco Sour Nacional (1 litro)",
+          "nombre": "Pisco Sour Nacional de Litro",
           "desc_es": "Pisco sour chileno de la casa, botella de 1 litro. Venta solo a mayores de 18 años.",
           "desc_en": "House Chilean pisco sour, 1-liter bottle. Sold only to customers aged 18 and over.",
           "desc_pt": "Pisco sour chileno da casa, garrafa de 1 litro. Venda somente para maiores de 18 anos.",
